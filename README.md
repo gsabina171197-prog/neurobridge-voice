@@ -2,7 +2,7 @@
 
 > **Her ses değerlidir.** Konuşmakta zorlanan bireylerin kartlara dokunarak cümle kurup bu cümleyi sesli okutabildiği, kişiselleştirilebilir bir alternatif ve destekleyici iletişim (AAC) web uygulaması.
 
-**Canlı demo:** Henüz yayın bağlantısı doğrulanmadı. Netlify yayını sonrası gerçek bağlantı eklenmelidir.
+**Canlı demo:** https://neurobridge-voice.netlify.app
 **Proje sahibi:** Sabina Gasimova · TNC Group · Software Persona Yapay Zeka 32. Dönem · *Web Geliştirme; Yapay Zeka* eğitimi (Eğitmen: Onur Yalçın)
 
 ![Masaüstü görünüm](docs/ekran-goruntusu-masaustu.png)
@@ -49,7 +49,7 @@ Uygulama tıbbi bir cihaz değildir; eğitim amaçlı bir prototiptir.
 Gereksinim: Node.js 18 veya üstü.
 
 ```bash
-git clone https://github.com/<kullanici-adi>/neurobridge-voice.git
+git clone https://github.com/<gsabina171197-prog>/neurobridge-voice.git
 cd neurobridge-voice
 npm install
 npm run dev      # http://localhost:5173
