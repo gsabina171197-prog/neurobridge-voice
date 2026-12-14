@@ -67,14 +67,25 @@ export default function App() {
 
   const sentenceText = buildSentence(sentence)
 
-  const showToast = useCallback((msg) => {
+  const showToast = useCallback((msg, ms = 2200) => {
     setToast(msg)
     window.clearTimeout(showToast.t)
-    showToast.t = window.setTimeout(() => setToast(''), 2200)
+    showToast.t = window.setTimeout(() => setToast(''), ms)
   }, [])
 
   const announce = (text) => {
     if (liveRef.current) liveRef.current.textContent = text
+  }
+
+  // Canlı testte bulunan sorun: Türkçe ses yüklü olmayan tarayıcılarda metin yabancı aksanla okunuyor.
+  // Böyle bir tarayıcıda ilk seslendirmede kullanıcı bir kez uyarılır.
+  const voiceWarned = useRef(false)
+  const warnIfNoTurkishVoice = () => {
+    if (voiceWarned.current || !speechSupported) return
+    if (window.speechSynthesis.getVoices().length && getTurkishVoices().length === 0) {
+      voiceWarned.current = true
+      showToast('Bu tarayıcıda Türkçe ses bulunamadı; okuma aksanlı olabilir. Chrome veya Edge önerilir.', 7000)
+    }
   }
 
   // ---- Eylemler ----
@@ -82,6 +93,7 @@ export default function App() {
     // "Hızlı" kartlar tek başına tam cümledir: anında seslendirilir
     if (card.category === 'hizli' && sentence.length === 0) {
       speak(card.label, { rate: s.rate, voiceName: s.voiceName })
+      warnIfNoTurkishVoice()
       recordSentence([card], buildSentence([card]))
       return
     }
@@ -99,6 +111,7 @@ export default function App() {
     if (!sentence.length) return showToast('Önce kartlara dokunarak bir cümle kurun.')
     const ok = speak(sentenceText, { rate: s.rate, voiceName: s.voiceName })
     if (!ok) showToast('Bu tarayıcı sesli okumayı desteklemiyor. Cümle ekranda gösteriliyor.')
+    else warnIfNoTurkishVoice()
     recordSentence(sentence, sentenceText)
   }
 

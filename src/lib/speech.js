@@ -11,7 +11,11 @@ export function getTurkishVoices() {
 export function speak(text, { rate = 1, voiceName = '', volume = 1 } = {}) {
   if (!speechSupported || !text) return false
   const synth = window.speechSynthesis
-  synth.cancel() // önceki konuşmayı kes
+  // Önceki konuşmayı yalnızca gerçekten konuşuluyorsa kes. Chromium tabanlı tarayıcılarda (Edge/Chrome)
+  // cancel() hemen ardından speak() çağrısı bazen sessizce yutulur; bu yüzden kısa bir gecikmeyle konuşulur.
+  const busy = synth.speaking || synth.pending
+  if (busy) synth.cancel()
+  if (synth.paused) synth.resume()
   const u = new SpeechSynthesisUtterance(text)
   u.lang = 'tr-TR'
   u.rate = rate
@@ -20,7 +24,8 @@ export function speak(text, { rate = 1, voiceName = '', volume = 1 } = {}) {
   const chosen =
     voices.find((v) => v.name === voiceName) || voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('tr'))
   if (chosen) u.voice = chosen
-  synth.speak(u)
+  if (busy) window.setTimeout(() => synth.speak(u), 60)
+  else synth.speak(u)
   return true
 }
 
